@@ -1,7 +1,9 @@
-
 .env
 .env.*
+!.env.example
 .streamlit/secrets.toml
 __pycache__/
 *.pyc
+.pytest_cache/
 .venv/
+letsgoout_shopping_list.json
