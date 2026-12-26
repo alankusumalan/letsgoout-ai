@@ -1,0 +1,20 @@
+[
+  {"sku":"LGO-001","name":"TrailStep Trek Shoes","category":"sepatu","price":420000,"activities":["hiking","camping","trail"],"features":["grip untuk jalur tanah","upper cepat kering"],"note":"Pilih ukuran dan coba langsung sebelum dipakai jauh."},
+  {"sku":"LGO-002","name":"SummitGrip Hiking Shoes","category":"sepatu","price":690000,"activities":["hiking","camping"],"features":["sol berpola","dukungan pergelangan"],"note":"Tidak ada klaim waterproof tersertifikasi."},
+  {"sku":"LGO-003","name":"CloudDry Rain Shell","category":"jaket","price":290000,"activities":["hiking","camping","trail","casual"],"features":["lapisan tahan percikan","hoodie"],"note":"Tidak dijamin tahan hujan ekstrem; cek spesifikasi asli jika berbelanja."},
+  {"sku":"LGO-004","name":"RidgeWind Windbreaker","category":"jaket","price":245000,"activities":["hiking","trail","casual"],"features":["ringan","pelindung angin"],"note":"Bukan jas hujan."},
+  {"sku":"LGO-005","name":"BaseTrail Quick Dry Tee","category":"atasan","price":150000,"activities":["hiking","camping","trail","casual"],"features":["cepat kering","mudah dilapis"],"note":"Gunakan lapisan tambahan bila dingin."},
+  {"sku":"LGO-006","name":"TrekFlex Outdoor Pants","category":"bawahan","price":235000,"activities":["hiking","camping","trail"],"features":["fleksibel","bahan cepat kering"],"note":"Periksa kenyamanan gerak."},
+  {"sku":"LGO-007","name":"DayHike 20L Pack","category":"tas","price":330000,"activities":["hiking","trail","casual"],"features":["kapasitas 20 liter","kantong botol"],"note":"Cocok untuk contoh day hike; volume bergantung kebutuhan nyata."},
+  {"sku":"LGO-008","name":"CampCarry 45L Pack","category":"tas","price":640000,"activities":["camping","hiking"],"features":["kapasitas 45 liter","tali pinggang"],"note":"Beban maksimal belum diverifikasi."},
+  {"sku":"LGO-009","name":"HydraSteel Bottle 750mL","category":"hidrasi","price":90000,"activities":["hiking","camping","trail","casual"],"features":["botol 750 mL","dapat dipakai ulang"],"note":"Kebutuhan air perjalanan mungkin melebihi 750 mL."},
+  {"sku":"LGO-010","name":"TrailLight Headlamp","category":"lampu","price":125000,"activities":["camping","hiking"],"features":["lampu kepala","pengaturan terang"],"note":"Baterai dan durasi pemakaian belum diverifikasi."},
+  {"sku":"LGO-011","name":"CampNest Tent 2P","category":"tenda","price":780000,"activities":["camping"],"features":["kapasitas nominal 2 orang","konstruksi dome"],"note":"Kemampuan menghadapi badai belum diverifikasi."},
+  {"sku":"LGO-012","name":"NightRest Sleeping Bag","category":"tidur","price":310000,"activities":["camping"],"features":["bisa dikemas","sleeping bag dasar"],"note":"Tidak tersedia rating suhu tersertifikasi."},
+  {"sku":"LGO-013","name":"Compact Ground Mat","category":"alas","price":145000,"activities":["camping"],"features":["alas tidur","ringan"],"note":"Nilai insulasi R belum terverifikasi."},
+  {"sku":"LGO-014","name":"TrekPole Single","category":"alat","price":175000,"activities":["hiking","trail"],"features":["tongkat trekking","panjang dapat disetel"],"note":"Bukan pengganti teknik pendakian yang aman."},
+  {"sku":"LGO-015","name":"Packable Poncho","category":"pelindung","price":98000,"activities":["hiking","camping","trail"],"features":["ponco lipat","dapat dibawa di tas"],"note":"Periksa apakah menutup ransel sesuai ukuran."},
+  {"sku":"LGO-016","name":"CityTrail Daypack 12L","category":"tas","price":210000,"activities":["casual","trail","hiking"],"features":["kapasitas 12 liter","ringkas"],"note":"Mungkin terlalu kecil untuk hiking lebih panjang."},
+  {"sku":"LGO-017","name":"ActiveStep Walking Shoes","category":"sepatu","price":265000,"activities":["casual","trail"],"features":["ringan","sol untuk jalan ringan"],"note":"Tidak cocok untuk jalur pendakian teknis."},
+  {"sku":"LGO-018","name":"ThermoLayer Fleece","category":"midlayer","price":250000,"activities":["hiking","camping","casual"],"features":["lapisan hangat","bahan fleece"],"note":"Periksa suhu dan kondisi perjalanan sebelum memilih."}
+]
