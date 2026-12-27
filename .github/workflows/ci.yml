@@ -1,4 +1,4 @@
-name: LetsGoOut AI Tests
+name: LetsGoOut AI — Tests and Evaluation
 
 on:
   push:
@@ -7,16 +7,24 @@ on:
     branches: [main]
 
 jobs:
-  tests:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Install test dependencies
-        run: python -m pip install pytest
-      - name: Check syntax
-        run: python -m compileall -q product_matcher.py streamlit_app.py
+          cache: 'pip'
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Compile Python
+        run: python -m compileall -q streamlit_app.py product_matcher.py scripts tests
       - name: Run unit tests
         run: python -m pytest -q
+      - name: Run offline matching evaluation
+        run: python -m scripts.evaluate --output artifacts/evaluation.json
+      - name: Upload evaluation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: letsgoout-evaluation
+          path: artifacts/evaluation.json
