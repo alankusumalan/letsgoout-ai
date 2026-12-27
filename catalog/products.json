@@ -1,20 +1,311 @@
 [
-  {"sku":"LGO-001","name":"TrailStep Trek Shoes","category":"sepatu","price":420000,"activities":["hiking","camping","trail"],"features":["grip untuk jalur tanah","upper cepat kering"],"note":"Pilih ukuran dan coba langsung sebelum dipakai jauh."},
-  {"sku":"LGO-002","name":"SummitGrip Hiking Shoes","category":"sepatu","price":690000,"activities":["hiking","camping"],"features":["sol berpola","dukungan pergelangan"],"note":"Tidak ada klaim waterproof tersertifikasi."},
-  {"sku":"LGO-003","name":"CloudDry Rain Shell","category":"jaket","price":290000,"activities":["hiking","camping","trail","casual"],"features":["lapisan tahan percikan","hoodie"],"note":"Tidak dijamin tahan hujan ekstrem; cek spesifikasi asli jika berbelanja."},
-  {"sku":"LGO-004","name":"RidgeWind Windbreaker","category":"jaket","price":245000,"activities":["hiking","trail","casual"],"features":["ringan","pelindung angin"],"note":"Bukan jas hujan."},
-  {"sku":"LGO-005","name":"BaseTrail Quick Dry Tee","category":"atasan","price":150000,"activities":["hiking","camping","trail","casual"],"features":["cepat kering","mudah dilapis"],"note":"Gunakan lapisan tambahan bila dingin."},
-  {"sku":"LGO-006","name":"TrekFlex Outdoor Pants","category":"bawahan","price":235000,"activities":["hiking","camping","trail"],"features":["fleksibel","bahan cepat kering"],"note":"Periksa kenyamanan gerak."},
-  {"sku":"LGO-007","name":"DayHike 20L Pack","category":"tas","price":330000,"activities":["hiking","trail","casual"],"features":["kapasitas 20 liter","kantong botol"],"note":"Cocok untuk contoh day hike; volume bergantung kebutuhan nyata."},
-  {"sku":"LGO-008","name":"CampCarry 45L Pack","category":"tas","price":640000,"activities":["camping","hiking"],"features":["kapasitas 45 liter","tali pinggang"],"note":"Beban maksimal belum diverifikasi."},
-  {"sku":"LGO-009","name":"HydraSteel Bottle 750mL","category":"hidrasi","price":90000,"activities":["hiking","camping","trail","casual"],"features":["botol 750 mL","dapat dipakai ulang"],"note":"Kebutuhan air perjalanan mungkin melebihi 750 mL."},
-  {"sku":"LGO-010","name":"TrailLight Headlamp","category":"lampu","price":125000,"activities":["camping","hiking"],"features":["lampu kepala","pengaturan terang"],"note":"Baterai dan durasi pemakaian belum diverifikasi."},
-  {"sku":"LGO-011","name":"CampNest Tent 2P","category":"tenda","price":780000,"activities":["camping"],"features":["kapasitas nominal 2 orang","konstruksi dome"],"note":"Kemampuan menghadapi badai belum diverifikasi."},
-  {"sku":"LGO-012","name":"NightRest Sleeping Bag","category":"tidur","price":310000,"activities":["camping"],"features":["bisa dikemas","sleeping bag dasar"],"note":"Tidak tersedia rating suhu tersertifikasi."},
-  {"sku":"LGO-013","name":"Compact Ground Mat","category":"alas","price":145000,"activities":["camping"],"features":["alas tidur","ringan"],"note":"Nilai insulasi R belum terverifikasi."},
-  {"sku":"LGO-014","name":"TrekPole Single","category":"alat","price":175000,"activities":["hiking","trail"],"features":["tongkat trekking","panjang dapat disetel"],"note":"Bukan pengganti teknik pendakian yang aman."},
-  {"sku":"LGO-015","name":"Packable Poncho","category":"pelindung","price":98000,"activities":["hiking","camping","trail"],"features":["ponco lipat","dapat dibawa di tas"],"note":"Periksa apakah menutup ransel sesuai ukuran."},
-  {"sku":"LGO-016","name":"CityTrail Daypack 12L","category":"tas","price":210000,"activities":["casual","trail","hiking"],"features":["kapasitas 12 liter","ringkas"],"note":"Mungkin terlalu kecil untuk hiking lebih panjang."},
-  {"sku":"LGO-017","name":"ActiveStep Walking Shoes","category":"sepatu","price":265000,"activities":["casual","trail"],"features":["ringan","sol untuk jalan ringan"],"note":"Tidak cocok untuk jalur pendakian teknis."},
-  {"sku":"LGO-018","name":"ThermoLayer Fleece","category":"midlayer","price":250000,"activities":["hiking","camping","casual"],"features":["lapisan hangat","bahan fleece"],"note":"Periksa suhu dan kondisi perjalanan sebelum memilih."}
+  {
+    "sku": "LGO-001",
+    "name": "TrailStep Trek Shoes",
+    "category": "footwear",
+    "price": 420000,
+    "activities": [
+      "hiking",
+      "camping",
+      "trail_running"
+    ],
+    "features": [
+      "trail-tread outsole",
+      "quick-drying upper"
+    ],
+    "note": "Check sizing and test fit before a long hike.",
+    "tags": []
+  },
+  {
+    "sku": "LGO-002",
+    "name": "SummitGrip Hiking Shoes",
+    "category": "footwear",
+    "price": 690000,
+    "activities": [
+      "hiking",
+      "camping"
+    ],
+    "features": [
+      "textured outsole",
+      "ankle-support styling"
+    ],
+    "note": "No certified waterproof rating is available.",
+    "tags": []
+  },
+  {
+    "sku": "LGO-003",
+    "name": "CloudDry Rain Shell",
+    "category": "outerwear",
+    "price": 290000,
+    "activities": [
+      "hiking",
+      "camping",
+      "trail_running",
+      "city_walk"
+    ],
+    "features": [
+      "light splash-resistant layer",
+      "hood"
+    ],
+    "note": "Not rated for extreme rain. Verify real-world specifications.",
+    "tags": [
+      "light_rain"
+    ]
+  },
+  {
+    "sku": "LGO-004",
+    "name": "RidgeWind Windbreaker",
+    "category": "outerwear",
+    "price": 245000,
+    "activities": [
+      "hiking",
+      "trail_running",
+      "city_walk"
+    ],
+    "features": [
+      "lightweight shell",
+      "wind-blocking design"
+    ],
+    "note": "Windbreaker only; not a rain jacket.",
+    "tags": [
+      "wind"
+    ]
+  },
+  {
+    "sku": "LGO-005",
+    "name": "BaseTrail Quick Dry Tee",
+    "category": "top",
+    "price": 150000,
+    "activities": [
+      "hiking",
+      "camping",
+      "trail_running",
+      "city_walk"
+    ],
+    "features": [
+      "quick-drying fabric",
+      "easy to layer"
+    ],
+    "note": "Add suitable insulation in cold conditions.",
+    "tags": []
+  },
+  {
+    "sku": "LGO-006",
+    "name": "TrekFlex Outdoor Pants",
+    "category": "bottoms",
+    "price": 235000,
+    "activities": [
+      "hiking",
+      "camping",
+      "trail_running"
+    ],
+    "features": [
+      "flexible fit",
+      "quick-drying fabric"
+    ],
+    "note": "Check range of motion and comfort.",
+    "tags": []
+  },
+  {
+    "sku": "LGO-007",
+    "name": "DayHike 20L Pack",
+    "category": "backpack",
+    "price": 330000,
+    "activities": [
+      "hiking",
+      "trail_running",
+      "city_walk"
+    ],
+    "features": [
+      "20-liter nominal volume",
+      "bottle pocket"
+    ],
+    "note": "A 20 L bag may be suitable for some day hikes; capacity needs vary.",
+    "tags": [],
+    "capacity_liters": 20
+  },
+  {
+    "sku": "LGO-008",
+    "name": "CampCarry 45L Pack",
+    "category": "backpack",
+    "price": 640000,
+    "activities": [
+      "camping",
+      "hiking"
+    ],
+    "features": [
+      "45-liter nominal volume",
+      "hip belt"
+    ],
+    "note": "Maximum load rating has not been verified.",
+    "tags": [],
+    "capacity_liters": 45
+  },
+  {
+    "sku": "LGO-009",
+    "name": "HydraSteel Bottle 750mL",
+    "category": "hydration",
+    "price": 90000,
+    "activities": [
+      "hiking",
+      "camping",
+      "trail_running",
+      "city_walk"
+    ],
+    "features": [
+      "750 mL nominal capacity",
+      "reusable design"
+    ],
+    "note": "A 750 mL bottle may not cover your hydration needs.",
+    "tags": []
+  },
+  {
+    "sku": "LGO-010",
+    "name": "TrailLight Headlamp",
+    "category": "lighting",
+    "price": 125000,
+    "activities": [
+      "camping",
+      "hiking"
+    ],
+    "features": [
+      "hands-free headlamp",
+      "brightness settings"
+    ],
+    "note": "Battery life and illumination performance are unverified.",
+    "tags": []
+  },
+  {
+    "sku": "LGO-011",
+    "name": "CampNest Tent 2P",
+    "category": "tent",
+    "price": 780000,
+    "activities": [
+      "camping"
+    ],
+    "features": [
+      "nominal 2-person capacity",
+      "dome-style construction"
+    ],
+    "note": "Storm resistance is not verified.",
+    "tags": []
+  },
+  {
+    "sku": "LGO-012",
+    "name": "NightRest Sleeping Bag",
+    "category": "sleeping_bag",
+    "price": 310000,
+    "activities": [
+      "camping"
+    ],
+    "features": [
+      "packable design",
+      "basic sleeping bag"
+    ],
+    "note": "No certified temperature rating is available.",
+    "tags": []
+  },
+  {
+    "sku": "LGO-013",
+    "name": "Compact Ground Mat",
+    "category": "sleeping_mat",
+    "price": 145000,
+    "activities": [
+      "camping"
+    ],
+    "features": [
+      "sleeping mat",
+      "lightweight design"
+    ],
+    "note": "Insulation R-value has not been verified.",
+    "tags": []
+  },
+  {
+    "sku": "LGO-014",
+    "name": "TrekPole Single",
+    "category": "trekking_poles",
+    "price": 175000,
+    "activities": [
+      "hiking",
+      "trail_running"
+    ],
+    "features": [
+      "trekking pole",
+      "adjustable length"
+    ],
+    "note": "Not a substitute for good route planning or hiking technique.",
+    "tags": []
+  },
+  {
+    "sku": "LGO-015",
+    "name": "Packable Poncho",
+    "category": "rain_protection",
+    "price": 98000,
+    "activities": [
+      "hiking",
+      "camping",
+      "trail_running"
+    ],
+    "features": [
+      "foldable poncho",
+      "packable design"
+    ],
+    "note": "Check compatibility with backpack size and coverage needs.",
+    "tags": [
+      "light_rain"
+    ]
+  },
+  {
+    "sku": "LGO-016",
+    "name": "CityTrail Daypack 12L",
+    "category": "backpack",
+    "price": 210000,
+    "activities": [
+      "city_walk",
+      "trail_running",
+      "hiking"
+    ],
+    "features": [
+      "12-liter nominal volume",
+      "compact size"
+    ],
+    "note": "May be too small for extended or remote hiking.",
+    "tags": [],
+    "capacity_liters": 12
+  },
+  {
+    "sku": "LGO-017",
+    "name": "ActiveStep Walking Shoes",
+    "category": "footwear",
+    "price": 265000,
+    "activities": [
+      "city_walk",
+      "trail_running"
+    ],
+    "features": [
+      "lightweight design",
+      "outsole for easy walking"
+    ],
+    "note": "Not intended for technical mountain terrain.",
+    "tags": []
+  },
+  {
+    "sku": "LGO-018",
+    "name": "ThermoLayer Fleece",
+    "category": "midlayer",
+    "price": 250000,
+    "activities": [
+      "hiking",
+      "camping",
+      "city_walk"
+    ],
+    "features": [
+      "warm layer",
+      "fleece fabric"
+    ],
+    "note": "Evaluate actual trip temperatures before selecting layers.",
+    "tags": [
+      "insulation"
+    ]
+  }
 ]
