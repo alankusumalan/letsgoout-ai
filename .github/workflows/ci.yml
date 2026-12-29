@@ -1,4 +1,4 @@
-name: LetsGoOut AI — Tests and Evaluation
+name: LetsGoOut AI — Tests, API and PostgreSQL
 
 on:
   push:
@@ -9,19 +9,35 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ci_user
+          POSTGRES_PASSWORD: ci_test_only_password
+          POSTGRES_DB: letsgoout_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci_user -d letsgoout_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_POSTGRES_URL: postgresql+psycopg://ci_user:ci_test_only_password@localhost:5432/letsgoout_ci
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-          cache: 'pip'
+          cache: pip
       - name: Install dependencies
         run: python -m pip install -r requirements-dev.txt
       - name: Compile Python
-        run: python -m compileall -q streamlit_app.py product_matcher.py scripts tests
-      - name: Run unit tests
+        run: python -m compileall -q streamlit_app.py product_matcher.py api_client.py backend scripts tests
+      - name: Unit + API + PostgreSQL integration tests
         run: python -m pytest -q
-      - name: Run offline matching evaluation
+      - name: Offline recommendation evaluation
         run: python -m scripts.evaluate --output artifacts/evaluation.json
       - name: Upload evaluation report
         uses: actions/upload-artifact@v4
