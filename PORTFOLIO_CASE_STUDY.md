@@ -1,46 +1,43 @@
-# LetsGoOut AI — Portfolio Case Study
+[PORTFOLIO_CASE_STUDY.md](https://github.com/user-attachments/files/36974794/PORTFOLIO_CASE_STUDY.md)
+# LetsGoOut AI v0.4 — Portfolio Case Study
 
-## The business scenario
-A fictional outdoor retailer needs to help visitors identify suitable product categories and build a shopping shortlist without exceeding a budget. A pure LLM chatbot might invent items or miscalculate prices; this project separates natural-language guidance from deterministic catalog operations.
+## Business context
 
-## My role
-**Python / AI application developer (portfolio project).** Implemented a structured catalog, preference parsing, business rules, outfit configuration, shopping list calculations, English Streamlit frontend, offline tests, and GitHub Actions CI.
+An outdoor gear retailer needs a way to help customers shortlist products by trip activity, weather, budget, and gear they already own. Generative AI alone may produce invented prices or non-existent SKUs; therefore, price calculation and recommendation constraints must remain deterministic and testable.
 
-## Solution architecture
+## Engineering solution
 
-- **Frontend:** Streamlit (English UI, chat, product cards, outfit builder, filters, cart).
-- **Business logic:** `product_matcher.py` (categorization, weather-aware filtering, budget constraints, ownership exclusion, quantity calculations).
-- **Catalog:** `catalog/products.json` with **18 fictional products** and IDR sample prices.
-- **Generative AI:** Groq `openai/gpt-oss-20b` for **optional English preparation tips only**, protected by a demo password. The LLM cannot select products or change prices.
-- **Quality checks:** Pytest plus GitHub Actions; six deterministic evaluation scenarios.
+1. **Conversational UI:** English-first Streamlit with gear advice, outfit construction, product browsing, and a shopping-list export.
+2. **Business logic:** A deterministic Python recommender that selects compatible products and checks the budget ceiling.
+3. **Backend integration:** FastAPI endpoints for listing fictional products, recommending gear, building outfits and modifying simulated stock.
+4. **Persistence layer:** SQLAlchemy with SQLite for local development, PostgreSQL through a standard environment-based database URL.
+5. **LLM boundary:** Groq can optionally generate preparation tips but does not control catalog SKUs, unit prices or basket totals.
+6. **Testing & CI:** Tests for authentication, API response behavior, invalid input, stock-aware matching, SQLite persistence, PostgreSQL integration, and offline recommendation rule checks.
 
-## Results demonstrated
+## Key design decisions
 
-- Unit tests in the provided v0.3 code: **50 passed locally**.
-- Offline catalog rule-check evaluation: **6/6 passed locally**.
-- Budget totals, owned-item exclusion, and catalog category matching are computed by Python.
-- Rain recommendations filter out a windbreaker from the rain-shell selection.
+| Problem | Decision | Trade-off |
+|---|---|---|
+| Hallucinated prices | Database/catalog controls prices; LLM only comments | Heuristic recommendations are less flexible than end-to-end generation |
+| No production database in starter | Use optional FastAPI + SQL backend | More deployment complexity |
+| Demo needs to remain available | Preserve local JSON fallback in Streamlit | Product data differs between local and backend modes if admin changes demo stock |
+| Out-of-stock suggestions | Exclude zero-stock SKUs in backend mode | No reservations, transaction isolation, or real stock integrations |
+| API access | Shared `X-API-Key` header | Does not separate admin and customer privileges |
+| International portfolio | English UI, docs, architecture notes and demo script | Fictional prices remain in IDR for a consistent sample catalog |
 
-These numbers are developer tests and rule checks, **not** sales growth, customer conversion, AI accuracy, or a production availability metric. They should be rechecked in CI after upload.
+## Validation and honest metrics
 
-## Constraints and transparent limitations
+- Automated unit and API contract tests cover catalog initialization, API key validation, request validation, pricing, budget constraints, stock filtering and persistence behavior.
+- The CI pipeline is configured to test with a PostgreSQL service container.
+- Six deterministic offline scenarios check recommendation rules. These are **not** ML model accuracy or commercial performance measurements.
+- API latency, quality with real customer queries and workload scaling are **not yet benchmarked**.
 
-- Fictional products and prices; no real retail inventory, payment processing or licensed product photography.
-- The selection is a greedy heuristic that prioritizes categories and the least expensive compatible item—not a learned or globally optimized recommendation engine.
-- No real-time weather, safety certification, size recommendations, or fit validation.
-- Data persists only within the current Streamlit browser session.
-- The public demo should use synthetic user prompts, not personal information.
+## Limitations
 
-## How I would extend it for a real client
+All products, images/icons, specifications and stock figures are fictional. No real merchant API is connected. There is no checkout, payment processing, audit logging, RBAC, GDPR/privacy compliance assessment, rate limiting, real stock synchronization, or customer account management. No recommendations constitute certified outdoor safety advice.
 
-1. Integrate the retailer's product API and verified specifications.
-2. Add user accounts, privacy protections and persistent carts using PostgreSQL.
-3. Add embeddings/semantic retrieval for larger product catalogs.
-4. Benchmark user satisfaction, product relevance and safe recommendations against a human-labeled test set.
-5. Deploy an authenticated REST backend and monitor performance, errors and costs.
+## Next milestone
 
-## Suggested short portfolio description
+Add authenticated admin/editor roles, persistent inventory audit history, schema migrations, and opt-in business integrations. Make deployments reproducible and add realistic benchmarking.
 
-**LetsGoOut AI | Python, Streamlit, Groq, Pytest, GitHub Actions**
-
-Built an English-language outdoor shopping assistant featuring catalog-backed product matching, a budget-aware outfit planner, and an exportable shopping list. Separated deterministic pricing and product selection from optional LLM-generated guidance, with automated rule tests and CI to verify recommendation constraints. Developed as a fictional-data portfolio demonstration.
+**Repository:** https://github.com/alankusumalan/letsgoout-ai
