@@ -4,7 +4,10 @@
 .streamlit/secrets.toml
 __pycache__/
 *.pyc
-.pytest_cache/
 .venv/
+.pytest_cache/
 artifacts/
+*.db
+*.sqlite
+*.sqlite3
 .DS_Store
