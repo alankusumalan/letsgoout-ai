@@ -1,18 +1,22 @@
-# 60–90 Second English Demo Script — LetsGoOut AI
+[DEMO_SCRIPT_EN.md](https://github.com/user-attachments/files/36974814/DEMO_SCRIPT_EN.md)
+# LetsGoOut AI v0.4 — 90-second English portfolio demo
 
-**Opening (10s)**
-"Hi, I'm showcasing LetsGoOut AI, an outdoor shopping assistant built with Python, Streamlit and optional Groq AI. This portfolio demo uses fictional catalog data."
+**0–15 seconds — The problem**  
+"Hi, I'm the developer of LetsGoOut AI. Outdoor shoppers often have trouble matching gear to trip conditions and budget. My goal was to build a testable assistant rather than a chatbot that invents product prices."
 
-**Gear Advisor (20s)**
-"I can describe a rainy day hike, a budget of 1.5 million Indonesian rupiah, and mention that I already own boots. The matching engine excludes footwear and selects items from the catalog while staying within budget."
+**15–35 seconds — Streamlit app**  
+"Here's the English-first frontend. I'll ask for gear for a rainy day hike, set a budget, and tell it I already own boots. The application picks SKUs from a fictional catalog, calculates the total in Python and excludes footwear."
 
-**Outfit Builder (20s)**
-"The Outfit Builder assembles a clothing shortlist for selected weather and budget conditions. If a category can't fit the budget or is missing from the catalog, the app flags that gap instead of claiming the outfit is complete."
+**35–55 seconds — FastAPI + database**  
+"In version 0.4, I added a REST API with FastAPI and SQLAlchemy. It supports SQLite for local development and PostgreSQL. Here is Swagger UI. After authorizing with a demo API key, I can list products and request a recommendation."
 
-**Catalog and Shopping List (20s)**
-"I can filter products, add them to my list, adjust quantities, and export a JSON summary. All prices are computed by Python, not by the language model."
+**55–70 seconds — Stock-aware recommendations**  
+"I'll set a fictional product's stock to zero through the demo admin endpoint. The next recommendation excludes it. The pricing and product selection rules remain deterministic."
 
-**Engineering wrap-up (15s)**
-"I've added unit tests, offline scenario evaluation and GitHub Actions. My goal was to demonstrate a practical AI integration pattern with testable business rules. The next step would be connecting a verified real-world inventory API."
+**70–85 seconds — Test and reliability**  
+"The repository contains automated Python tests, API contract tests, and a GitHub Actions workflow with a PostgreSQL test container. A separate evaluation checks recommendation constraints across six scenarios."
 
-**Recording note:** Only state that the live demo and GitHub Actions work after you personally verify them. Do not show API keys, passwords, or sensitive data.
+**85–90 seconds — Limitations**  
+"This is a portfolio demo with fictional inventory. It does not process real orders, payments or customer data. The next step is production authentication and integrations."
+
+**Recording tip:** Show the running application and actual green CI result. Do not claim deployment, a PostgreSQL integration test pass or any accuracy numbers that you have not verified in your environment.
