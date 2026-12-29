@@ -35,7 +35,7 @@ def evaluate() -> dict:
         results.append({"scenario": s["name"], "checks": checks, "passed": all(checks.values()), "product_count": len(r["products"]), "total_idr": r["total"]})
     passed = sum(r["passed"] for r in results)
     return {
-        "project": "LetsGoOut AI 0.3",
+        "project": "LetsGoOut AI 0.4",
         "evaluation_type": "deterministic_rule_checks_not_model_accuracy",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "scenarios": len(results), "passed": passed,
