@@ -1,4 +1,4 @@
-"""LetsGoOut AI 0.3: English-first, catalog-grounded outdoor shopping demo."""
+"""LetsGoOut AI 0.4: English-first retail demo with optional FastAPI backend."""
 from __future__ import annotations
 
 import hmac
@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 
 import streamlit as st
 
+from api_client import CatalogAPIError, fetch_catalog, remote_recommend
 from product_matcher import (
     ACTIVITIES,
     CATEGORY_ICONS,
@@ -21,7 +22,7 @@ from product_matcher import (
     recommend,
 )
 
-VERSION = "0.3"
+VERSION = "0.4"
 st.set_page_config(
     page_title="LetsGoOut AI | Outdoor Shopping Assistant",
     page_icon="🏕️",
@@ -43,7 +44,7 @@ ACTIVITY_LABELS = {
     "city_walk": "City walks",
 }
 WEATHER_LABELS = {"normal": "Mild / dry", "rain": "Rain likely", "cold": "Cold conditions"}
-PAGES = ["💬 Gear Advisor", "🧥 Outfit Builder", "🛍️ Product Catalog", "🛒 Shopping List", "ℹ️ Project Case Study"]
+PAGES = ["💬 Gear Advisor", "🧥 Outfit Builder", "🛍️ Product Catalog", "🛒 Shopping List", "🔌 Backend & API", "ℹ️ Project Case Study"]
 
 
 def secret(name: str) -> str:
@@ -53,12 +54,23 @@ def secret(name: str) -> str:
         return os.getenv(name, "").strip()
 
 
-@st.cache_data(show_spinner=False)
-def catalog() -> list[dict]:
+BACKEND_URL = secret("LETSGOOUT_API_URL")
+BACKEND_KEY = secret("LETSGOOUT_API_KEY")
+BACKEND_ENABLED = bool(BACKEND_URL)
+
+
+@st.cache_data(show_spinner=False, ttl=20)
+def catalog(api_url: str, api_key: str) -> list[dict]:
+    if api_url:
+        return fetch_catalog(api_url, api_key)
     return load_catalog()
 
 
-PRODUCTS = catalog()
+try:
+    PRODUCTS = catalog(BACKEND_URL, BACKEND_KEY)
+except CatalogAPIError:
+    st.error("The configured catalog API is unavailable or unauthorized. Check the backend and Streamlit Secrets.")
+    st.stop()
 BY_SKU = {p["sku"]: p for p in PRODUCTS}
 API_KEY = secret("GROQ_API_KEY")
 PASSWORD = secret("APP_PASSWORD")
@@ -90,14 +102,15 @@ if "latest_outfit" not in st.session_state:
 page = st.sidebar.radio("Explore the app", PAGES)
 st.sidebar.divider()
 st.sidebar.caption(f"Version {VERSION} · English Edition")
-st.sidebar.caption("All products and prices are fictional. No real stock, checkout or weather feeds.")
+st.sidebar.caption("Catalog: FastAPI + SQL" if BACKEND_ENABLED else "Catalog: local JSON (offline demo)")
+st.sidebar.caption("All products, prices and stock counts are fictional. No checkout or real availability feeds.")
 
 
 def add_products(products: list[dict]) -> int:
     added = 0
     for p in products:
         sku = p["sku"]
-        if sku not in st.session_state.cart:
+        if sku not in st.session_state.cart and p.get("stock_quantity", 1) > 0:
             st.session_state.cart[sku] = 1
             added += 1
     return added
@@ -118,10 +131,12 @@ def product_cards(products: list[dict], *, prefix: str, allow_add: bool = True) 
                     st.caption(f"{p['sku']} · {CATEGORY_LABELS[p['category']]}")
                     st.markdown(f"**{format_idr(p['price'])}**")
                     st.caption(" · ".join(p["features"]))
+                    if BACKEND_ENABLED:
+                        st.caption(f"Demo units: {p.get('stock_quantity', '?')} (not real availability)")
                     with st.expander("Product notes"):
                         st.write(p["note"])
                     if allow_add:
-                        if st.button("Add to list", key=f"{prefix}_{p['sku']}", use_container_width=True):
+                        if st.button("Add to list", key=f"{prefix}_{p['sku']}", use_container_width=True, disabled=p.get("stock_quantity", 1) <= 0):
                             if add_products([p]):
                                 st.toast("Added to your shopping list")
                             else:
@@ -199,13 +214,18 @@ if page == "💬 Gear Advisor":
         # Avoid surprising huge amounts inferred from free-text.
         if final_budget > 50_000_000:
             final_budget = int(budget)
-        result = recommend(
-            PRODUCTS,
-            activity=prefs["activity"],
-            weather=prefs["weather"],
-            budget=final_budget,
-            owned=set(owned) | prefs["owned"],
-        )
+        try:
+            args = {
+                "activity": prefs["activity"], "weather": prefs["weather"],
+                "budget": final_budget, "owned": sorted(set(owned) | prefs["owned"]),
+            }
+            result = remote_recommend(BACKEND_URL, BACKEND_KEY, args) if BACKEND_ENABLED else recommend(
+                PRODUCTS, activity=args["activity"], weather=args["weather"],
+                budget=args["budget"], owned=set(args["owned"]),
+            )
+        except CatalogAPIError:
+            st.error("Recommendation API is unavailable. Please try again later.")
+            st.stop()
         response_text = format_recommendation(result)
         if enable_ai:
             try:
@@ -245,14 +265,22 @@ elif page == "🧥 Outfit Builder":
         outfit_owned = st.multiselect("Clothing you already own", ["footwear", "top", "bottoms", "outerwear", "midlayer"], format_func=lambda x: CATEGORY_LABELS[x])
         submitted = st.form_submit_button("Build outfit", type="primary")
     if submitted:
-        st.session_state.latest_outfit = build_outfit(
-            PRODUCTS,
-            activity=outfit_activity,
-            weather=outfit_weather,
-            budget=int(outfit_budget),
-            owned=set(outfit_owned),
-            layered=layered,
-        )
+        payload = {
+            "activity": outfit_activity, "weather": outfit_weather,
+            "budget": int(outfit_budget), "owned": sorted(set(outfit_owned)),
+            "layered": layered,
+        }
+        try:
+            st.session_state.latest_outfit = remote_recommend(
+                BACKEND_URL, BACKEND_KEY, payload, outfit=True,
+            ) if BACKEND_ENABLED else build_outfit(
+                PRODUCTS, activity=payload["activity"], weather=payload["weather"],
+                budget=payload["budget"], owned=set(payload["owned"]),
+                layered=payload["layered"],
+            )
+        except CatalogAPIError:
+            st.error("Outfit API is unavailable. Please try again later.")
+            st.stop()
     outfit = st.session_state.latest_outfit
     if outfit:
         st.divider()
@@ -282,7 +310,7 @@ elif page == "🧥 Outfit Builder":
 elif page == "🛍️ Product Catalog":
     st.markdown('<div class="app-kicker">FICTIONAL RETAIL CATALOG</div>', unsafe_allow_html=True)
     st.title("Explore the gear catalog")
-    st.warning("All 18 products and prices are fictional. Icons are illustrative, not product photography. No checkout or live availability.")
+    st.warning("All products and prices are fictional. Icons are illustrative, not product photography. No checkout or live availability.")
     c1, c2, c3 = st.columns([2, 2, 2])
     search = c1.text_input("Search product names", placeholder="e.g. shell, pack, shoes")
     category = c2.selectbox("Category", ["all"] + sorted(CATEGORY_LABELS), format_func=lambda x: "All categories" if x == "all" else CATEGORY_LABELS[x])
@@ -325,7 +353,7 @@ elif page == "🛒 Shopping List":
             for sku, qty in cart.items() if sku in BY_SKU
         ]
         export = {
-            "project": "LetsGoOut AI 0.3", "catalog": "fictional_demo",
+            "project": "LetsGoOut AI 0.4", "catalog": "fictional_demo",
             "currency": "IDR", "created_at_utc": datetime.now(timezone.utc).isoformat(),
             "items": order, "total_idr": total,
         }
@@ -340,6 +368,41 @@ elif page == "🛒 Shopping List":
             st.rerun()
     st.caption("This is a simulated shopping list, not a purchase or a stock check.")
 
+elif page == "🔌 Backend & API":
+    st.markdown('<div class="app-kicker">BACKEND ENGINEERING</div>', unsafe_allow_html=True)
+    st.title("FastAPI & SQL catalog integration")
+    st.write("This project can operate offline, or use a separately hosted authenticated API backed by SQLite or PostgreSQL.")
+    if BACKEND_ENABLED:
+        st.success("Connected to the configured catalog API. Products are loaded server-to-server.")
+        st.metric("Fictional products loaded", len(PRODUCTS))
+    else:
+        st.info("Offline JSON demo. Set LETSGOOUT_API_URL and LETSGOOUT_API_KEY privately to enable the FastAPI backend.")
+    st.markdown("""
+**API endpoints**
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/health` | API health check |
+| GET | `/v1/products` | Browse fictional products |
+| GET | `/v1/products/{sku}` | Product detail and demo stock |
+| POST | `/v1/recommend` | Budget-constrained matching |
+| POST | `/v1/outfit` | Outfit planning |
+| PUT | `/v1/admin/products/{sku}/stock` | Set fictional stock (demo only) |
+
+**Architecture**
+
+`Streamlit → HTTPS + API key → FastAPI → SQLAlchemy → PostgreSQL/SQLite`
+
+The API uses an authenticated demo key and validates inputs. All product prices and stock quantities are fictional. No customer accounts, checkout, payment or real inventory feed is connected.
+""")
+    st.code('''{
+  "activity": "hiking",
+  "weather": "rain",
+  "budget": 1500000,
+  "owned": ["footwear"]
+}''', language="json")
+    st.caption("See API_REFERENCE.md and PORTFOLIO_CASE_STUDY.md in the repository for implementation details.")
+
 else:
     st.title("About LetsGoOut AI")
     st.markdown("**An English-first portfolio case study for international AI engineering and automation roles.**")
@@ -347,7 +410,7 @@ else:
     st.markdown("""
 **Architecture**
 
-`Streamlit UI → deterministic matching / outfit rules → JSON product catalog`
+`Streamlit UI → local Python matching + JSON (offline) OR FastAPI → SQLAlchemy → SQLite/PostgreSQL (optional)`
 
 `Optional Groq API → English preparation tips (no access to product prices)`
 
@@ -359,11 +422,11 @@ else:
 
 **Current limitations**
 - All prices, products, and specifications are fictional; this is **not a real store**.
-- No live inventory, checkout, user accounts, weather API, verified gear certification, or permanent database.
+- No real inventory, checkout, user accounts, weather API, or verified gear certification. The optional backend stores only fictional demo stock.
 - The matching engine uses transparent heuristics; it is not a trained ML recommender.
 - Groq commentary is disabled unless the demo is password protected and API credentials are configured.
 """)
     st.caption("Portfolio maintained by github.com/alankusumalan")
 
 st.divider()
-st.caption("🏕️ LetsGoOut AI 0.3 · English Portfolio Edition · Fictional data · No real sales")
+st.caption("🏕️ LetsGoOut AI 0.4 · English Portfolio Edition · Fictional data · No real sales")
