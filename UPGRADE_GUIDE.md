@@ -1,32 +1,57 @@
-# Upgrade to LetsGoOut AI 0.3 — English Portfolio Edition
+[UPGRADE_GUIDE.md](https://github.com/user-attachments/files/36974834/UPGRADE_GUIDE.md)
+# Upgrade from LetsGoOut AI 0.3 to 0.4
 
-This release is a **complete replacement package** based on the version 0.2 starter project, not a verified patch against your live GitHub commits. Back up custom edits before replacing files.
+Keep your existing repository: `alankusumalan/letsgoout-ai`. All UI text and documentation remain **English**.
 
-## Replace the entire contents of these existing files
+## Replace entire contents
 
 - `streamlit_app.py`
+- `README.md`
+- `PORTFOLIO_CASE_STUDY.md`
+- `DEMO_SCRIPT_EN.md`
+- `UPGRADE_GUIDE.md`
+- `requirements.txt`
+- `requirements-dev.txt`
+- `.env.example`
+- `.gitignore`
+- `.github/workflows/ci.yml`
+- `scripts/evaluate.py`
+
+## Create new files
+
+- `api_client.py`
+- `backend/__init__.py`
+- `backend/app.py`
+- `backend/db.py`
+- `requirements-api.txt`
+- `tests/test_backend_api.py`
+- `tests/test_api_client.py`
+- `tests/test_postgres_integration.py`
+- `API_REFERENCE.md`
+- `Dockerfile.api`
+- `compose.yaml`
+- `.dockerignore`
+
+## Leave unchanged
+
 - `product_matcher.py`
 - `catalog/products.json`
 - `tests/test_product_matcher.py`
-- `requirements.txt`
-- `README.md`
-- `.streamlit/config.toml`
-- `.gitignore`
-- `.github/workflows/ci.yml`
-
-## Create these new files
-
-- `requirements-dev.txt`
 - `tests/test_evaluation.py`
-- `scripts/__init__.py`
 - `scripts/evaluate.py`
-- `.env.example` (template only; do not put real secrets here)
-- `UPGRADE_GUIDE.md` (this file)
+- `scripts/__init__.py`
+- `.streamlit/config.toml`
 
-## Deploy
+The existing Streamlit app **keeps using local JSON** unless you explicitly configure both `LETSGOOUT_API_URL` and `LETSGOOUT_API_KEY`.
 
-Keep the current Streamlit Cloud deployment and its existing `GROQ_API_KEY` and `APP_PASSWORD` secrets. The main entry point is still `streamlit_app.py`. The app can also run without secrets in offline catalog mode. Groq commentary is enabled only when both secrets are set and the user enters the demo password.
+## Test locally
 
-Run `python -m pytest -q` and `python -m scripts.evaluate --output artifacts/evaluation.json` to verify the catalog-backed recommendation engine locally. Confirm that GitHub Actions passes after committing the changed files.
-- `PORTFOLIO_CASE_STUDY.md` (English explanation of engineering decisions)
-- `DEMO_SCRIPT_EN.md` (English demo narration)
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+python -m uvicorn backend.app:app --reload
+```
+
+For a locally running backend, set `LETSGOOUT_API_KEY` privately in the terminal environment before starting Uvicorn. The backend database defaults to a local SQLite file. Visit `http://127.0.0.1:8000/docs`, use **Authorize**, and try `/v1/products` or `/v1/recommend`.
+
+See `README.md` for Docker Compose + PostgreSQL, Streamlit client settings and the full rollout guide.
