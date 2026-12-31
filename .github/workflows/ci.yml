@@ -1,4 +1,4 @@
-name: LetsGoOut AI — Tests, API and PostgreSQL
+name: LetsGoOut AI v1.0 — Portfolio CI and PostgreSQL
 
 on:
   push:
@@ -24,6 +24,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
+      DATABASE_URL: postgresql+psycopg://ci_user:ci_test_only_password@localhost:5432/letsgoout_ci
       TEST_POSTGRES_URL: postgresql+psycopg://ci_user:ci_test_only_password@localhost:5432/letsgoout_ci
     steps:
       - uses: actions/checkout@v4
@@ -33,14 +34,20 @@ jobs:
           cache: pip
       - name: Install dependencies
         run: python -m pip install -r requirements-dev.txt
-      - name: Compile Python
-        run: python -m compileall -q streamlit_app.py product_matcher.py api_client.py backend scripts tests
-      - name: Unit + API + PostgreSQL integration tests
+      - name: Compile Python files
+        run: python -m compileall -q streamlit_app.py product_matcher.py knowledge_base.py api_client.py backend scripts tests migrations
+      - name: Apply PostgreSQL migration
+        run: python -m alembic upgrade head
+      - name: Unit, integration, and migration tests
         run: python -m pytest -q
+      - name: Offline knowledge retrieval evaluation
+        run: python -m scripts.evaluate_knowledge --output artifacts/knowledge_evaluation.json
       - name: Offline recommendation evaluation
         run: python -m scripts.evaluate --output artifacts/evaluation.json
-      - name: Upload evaluation report
+      - name: Upload evaluation artifact
         uses: actions/upload-artifact@v4
         with:
-          name: letsgoout-evaluation
-          path: artifacts/evaluation.json
+          name: letsgoout-v10-evaluation
+          path: |
+            artifacts/evaluation.json
+            artifacts/knowledge_evaluation.json
