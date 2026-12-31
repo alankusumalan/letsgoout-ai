@@ -1,148 +1,132 @@
-[README.md](https://github.com/user-attachments/files/36974778/README.md)
-# 🏕️ LetsGoOut AI — Outdoor Shopping Assistant (v0.4)
+[README.md](https://github.com/user-attachments/files/37057312/README.md)
+# LetsGoOut AI 1.0 — Outdoor Shopping Assistant
 
-> **English-first AI Engineering / Backend Integration Portfolio**  
-> **Problem:** Customers need practical outdoor equipment and clothing recommendations that respect their budget and already-owned items.  
-> **Solution:** A conversational Streamlit app connected to a deterministic Python recommender; optionally a FastAPI + SQL database-backed demo catalog.
+**English-first AI engineering portfolio project** | Streamlit · Python · FastAPI · SQLAlchemy · PostgreSQL · Alembic · TF-IDF retrieval · Optional Groq · Pytest · GitHub Actions
 
-[GitHub repository](https://github.com/alankusumalan/letsgoout-ai) · [Portfolio case study](PORTFOLIO_CASE_STUDY.md) · [API reference](API_REFERENCE.md) · [English demo script](DEMO_SCRIPT_EN.md)
+> **Portfolio demo, not a real store.** Every product, price, stock value, and guide is fictional. No checkout, payments, real-world inventory synchronization, or verified mountaineering equipment ratings exist.
 
-## What is new in v0.4?
+## Problem
 
-- **FastAPI REST backend:** product browsing, recommendation, outfit selection and fictional-stock updates.
-- **Relational database:** SQLAlchemy 2, SQLite locally, PostgreSQL supported through `DATABASE_URL`.
-- **Optional Streamlit integration:** connect to the backend server-to-server using private API credentials; the existing offline JSON catalog still works.
-- **Stock-aware matching:** products with zero *demo stock* are excluded from backend recommendations.
-- **Security fundamentals:** shared `X-API-Key` authentication, strict JSON request validation, input constraints, and no public mutation of prices.
-- **Backend testing:** API contracts, SQLite persistence, PostgreSQL integration in CI, previous recommendation tests and six offline rule scenarios.
-- **Docker Compose demo:** run API and PostgreSQL together on your own computer.
+Customers need help translating a trip description, budget and equipment they already own into a sensible shopping shortlist. Retail staff also need to track inventory decisions without silently overwriting stock.
 
-## Architecture
+## What this application demonstrates
 
-```text
-                       Outdoor shopper
-                              |
-                 English Streamlit frontend
-                    /                 \
-      Offline fallback               API mode (opt-in)
-       JSON catalog                       |
-           |                       HTTP + X-API-Key
-   Python matching engine                 |
-           |                      FastAPI backend
-           |                       /           \
-           |                recommendation    SQLAlchemy
-           |                     engine            |
-           |                              SQLite / PostgreSQL
-           \______________________/__________________/
-                          |
-                 SKU + price decisions
-                          |
-          Optional Groq LLM: preparation tips only
-```
+- **English Streamlit frontend:** conversation-style Gear Advisor, Outfit Builder, product cards, shopping list and budget check.
+- **Deterministic product matching:** prices, stock filtering, already-owned categories and budgets are decided by Python, never fabricated by an LLM.
+- **FastAPI REST backend:** catalog, recommendation and outfit endpoints with validation and Swagger docs.
+- **SQL inventory:** SQLite for local development or PostgreSQL via Docker Compose, SQLAlchemy, and versioned Alembic migrations.
+- **Role-separated demo access:** customer, operator and admin use different API keys; operators propose stock changes and admins approve or reject them.
+- **Audit & concurrency checks:** successful stock changes create audit entries; stale versions are rejected.
+- **Product knowledge retrieval:** TF-IDF *lexical vector* search over fictional product descriptions and curated guides; grounded answers cite source IDs, and unanswerable queries abstain. Optional Groq summarization is available in the Streamlit frontend when a protected demo key is configured. **This is not neural semantic embeddings or an independently validated safety system.**
+- **Observability (demonstration):** per-route request counters, average duration and server error totals, kept only in the API process's memory.
+- **Automated tests + evaluations:** Pytest, GitHub Actions, six deterministic recommendation scenarios and seven hand-written knowledge-retrieval checks.
 
-**Important:** this is a **fictional retail demonstration**, not a real store. Stock counts, pricing and product attributes are invented; no payment, checkout, order, reservation or customer identity records are stored. The recommendation algorithm is a deterministic greedy heuristic, not trained ML and not guaranteed to produce the optimal basket or a complete safety kit.
+## Important: direct upgrade from v0.4
 
-## 1. Run the existing Streamlit demo (no backend necessary)
+You **do not have to install v0.5, v0.6, v0.7, v0.8 or v0.9**. Download the complete `letsgoout-ai-v10-direct-upgrade.zip`, unpack all files directly into the existing repository root, and follow [UPGRADE_GUIDE.md](UPGRADE_GUIDE.md). **Back up any local database before migrations.** The package contains both database migrations needed to bring a v0.4 schema to v1.0.
 
-Python 3.11+ is recommended.
+## Quick start — offline frontend
 
 ```bash
 python -m pip install -r requirements.txt
 streamlit run streamlit_app.py
 ```
 
-The app runs from `catalog/products.json` automatically. All main UI labels, the demo text, the README and the case study are in English. `GROQ_API_KEY` and `APP_PASSWORD` are optional: both must be set to enable Groq commentary. Never commit `.streamlit/secrets.toml` or `.env`.
+Without Streamlit Secrets and a backend URL, it opens in **offline JSON catalog mode**; optional Groq commentary is disabled. No real inventory information is used.
 
-## 2. Run FastAPI locally with SQLite
+## Quick start — local API
+
+Requires Python 3.11+.
 
 ```bash
 python -m pip install -r requirements-api.txt
 ```
 
-Set a strong temporary API key privately in your terminal:
+Set these as *environment variables* or put them in a local `.env` and load them with your environment tool (Python commands do not automatically load `.env`):
 
-macOS / Linux:
+```dotenv
+LETSGOOUT_API_KEY=choose-a-long-random-customer-key
+LETSGOOUT_OPERATOR_API_KEY=choose-a-DIFFERENT-operator-key
+LETSGOOUT_ADMIN_API_KEY=choose-a-DIFFERENT-admin-key
+DATABASE_URL=sqlite:///./letsgoout_demo.db
+```
+
+Apply database migrations **before launching** (especially when upgrading from v0.4):
 
 ```bash
-export LETSGOOUT_API_KEY='replace-with-a-random-local-demo-key'
+python -m alembic upgrade head
 python -m uvicorn backend.app:app --reload
 ```
 
-Windows PowerShell:
+Visit `http://127.0.0.1:8000/docs`. The `/health` endpoint requires no credential; protected routes use an `X-API-Key` header. Set `LETSGOOUT_API_URL` and the **customer** key `LETSGOOUT_API_KEY` privately in Streamlit Secrets to enable server-to-server requests from the frontend. Never place the admin/operator keys in a publicly accessible frontend or repository.
 
-```powershell
-$env:LETSGOOUT_API_KEY = 'replace-with-a-random-local-demo-key'
-python -m uvicorn backend.app:app --reload
-```
+## Quick start — Docker and PostgreSQL
 
-Open `http://127.0.0.1:8000/docs`. Use **Authorize** in Swagger UI and paste the `LETSGOOUT_API_KEY`. You can call `GET /v1/products`, `POST /v1/recommend` and `POST /v1/outfit`. The local SQLite database is automatically initialized with **18 fictional items** and default stock of **10 demo units** each.
-
-Example:
-
-```json
-{
-  "activity": "hiking",
-  "weather": "rain",
-  "budget": 1500000,
-  "owned": ["footwear"]
-}
-```
-
-## 3. Optional: connect Streamlit to FastAPI
-
-If both apps run on the **same computer**, add this to private `.streamlit/secrets.toml` (never commit it):
-
-```toml
-LETSGOOUT_API_URL = "http://127.0.0.1:8000"
-LETSGOOUT_API_KEY = "replace-with-the-same-API-key"
-```
-
-Start Uvicorn in one terminal and `streamlit run streamlit_app.py` in another. The sidebar will show **Catalog: FastAPI + SQL**.
-
-When Streamlit runs on **Streamlit Community Cloud**, `127.0.0.1` refers to Streamlit's own cloud instance, **not your computer**. To use a separately deployed backend, configure an accessible **HTTPS** `LETSGOOUT_API_URL` and a matching private `LETSGOOUT_API_KEY` in Streamlit Cloud Secrets. Do not paste keys into client-visible UI or GitHub. If no backend URL is configured, the hosted Streamlit demo stays in offline JSON mode. Local files on Streamlit Community Cloud are not reliable permanent storage.
-
-## 4. Run the database API on Docker Compose with PostgreSQL
-
-**Requires Docker Desktop/Engine on your own machine.** Copy `.env.example` to `.env`, replace `LETSGOOUT_API_KEY` and `POSTGRES_PASSWORD` with private local demo values, then run:
+Requires Docker Compose. Copy `.env.example` to `.env` and replace all demo placeholders with strong **different** secrets. Then:
 
 ```bash
-docker compose up --build
+docker compose --env-file .env up --build
 ```
 
-API docs: `http://127.0.0.1:8000/docs`. Compose starts an isolated Postgres container; the API binds only to `127.0.0.1:8000` by default. The PostgreSQL database uses a Docker volume; it is local, not a managed cloud database. If your password contains URL-special characters, percent-encode them in `DATABASE_URL` or use suitable URL construction in a production deployment.
+Open `http://127.0.0.1:8000/docs`. PostgreSQL runs in a Docker volume. **Do not expect data from an existing SQLite database to be moved into PostgreSQL automatically**: schema migration and cross-database data migration are different operations.
 
-## 5. Tests and evaluation
+## API examples
+
+```bash
+curl http://127.0.0.1:8000/health
+
+curl -X POST http://127.0.0.1:8000/v1/recommend \
+  -H 'X-API-Key: YOUR_CUSTOMER_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{"activity":"hiking","weather":"rain","budget":1500000,"owned":["footwear"]}'
+
+curl -X POST http://127.0.0.1:8000/v1/knowledge/answer \
+  -H 'X-API-Key: YOUR_CUSTOMER_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"Is a windbreaker a rain jacket?"}'
+```
+
+See [API_REFERENCE.md](API_REFERENCE.md) for stock-approval requests and role permissions.
+
+## Tests and offline evidence
 
 ```bash
 python -m pip install -r requirements-dev.txt
 python -m pytest -q
-python -m scripts.evaluate --output artifacts/evaluation.json
+python -m scripts.evaluate --output artifacts/recommendation_evaluation.json
+python -m scripts.evaluate_knowledge --output artifacts/knowledge_evaluation.json
 ```
 
-The original six offline scenarios test invariants such as budget ceilings, weather rules and already-owned products. These checks **are not LLM accuracy, conversion, or customer-satisfaction metrics**. GitHub Actions also starts PostgreSQL and runs database integration tests in a temporary CI container.
+**Locally verified for this package:** 120 tests passed, 1 optional PostgreSQL test skipped because a PostgreSQL service was not available in the local runtime; six of six recommendation cases and seven of seven knowledge-retrieval cases passed on their deliberately small fictional datasets. PostgreSQL integration is configured in the CI job and should be checked there **after upload**. These numbers are **not** production model accuracy or customer satisfaction rates.
 
-## 6. Practical Upwork demo flow
+## Repository structure
 
-1. Open the English Streamlit demo and describe a rainy day hike within a budget.
-2. Explain that the LLM does not set prices or SKUs; Python owns pricing and product-selection logic.
-3. Show Swagger API docs with authenticated `GET /v1/products`.
-4. Send a recommendation to `POST /v1/recommend`, showing deterministic results.
-5. Set one fictional SKU to `stock_quantity = 0`, then show that backend recommendations exclude it.
-6. Show PostgreSQL test output and GitHub Actions status; clarify that PostgreSQL is tested in CI, not necessarily deployed as a public service.
+```text
+streamlit_app.py         # English UI; offline mode or API mode
+product_matcher.py       # Deterministic recommendation logic
+knowledge_base.py        # Lexical TF-IDF retrieval and source-linked answers
+catalog/products.json   # 18 fictional products
+knowledge/guides.json    # Fictional content/gear guidance
+backend/app.py           # FastAPI endpoints and approval workflow
+backend/db.py            # SQLAlchemy models
+backend/telemetry.py     # Ephemeral route metrics
+migrations/versions/     # 0001 (v0.4->v0.5) + 0002 (approvals)
+scripts/evaluate.py      # Recommendation rule checks
+scripts/evaluate_knowledge.py
+.github/workflows/ci.yml
+Dockerfile.api
+compose.yaml
+```
 
-## Security and realistic limitations
+## Read next
 
-- **One shared demo API key** is not full identity/role-based authorization. Admin and regular API calls currently share a key; this design is deliberately **not production-ready**.
-- No rate limiting, tenant isolation, audit log, user accounts, payment security, checkout or real-time inventory synchronization.
-- The demo's optional Groq call sends customer text to an external model. Use fictional or non-sensitive text; do not collect real customer PII.
-- Neither local SQLite nor PostgreSQL in Docker Compose is a public managed production database. On Streamlit Community Cloud, local files may be deleted during a restart.
-- No equipment is claimed to meet certified waterproofing or safety requirements; recommendations require real-world fit and trip checks.
-- Running SQL migration via `create_all` is a learning convenience. A production system needs migrations (e.g., Alembic), backups and access control.
+- [ARCHITECTURE.md](ARCHITECTURE.md): component responsibilities and data flow
+- [API_REFERENCE.md](API_REFERENCE.md): all routes and credentials
+- [SECURITY.md](SECURITY.md): privacy and limitations
+- [PORTFOLIO_CASE_STUDY.md](PORTFOLIO_CASE_STUDY.md): business case study for international clients
+- [DEMO_SCRIPT_EN.md](DEMO_SCRIPT_EN.md): short English video script
+- [UPGRADE_GUIDE.md](UPGRADE_GUIDE.md): migration and one-step upgrade
 
-## What's next (v0.5)
+## Limitations before real commercial deployment
 
-- Role-based admin authentication, audit logging and migrations.
-- Background/batch recommendations and connector ingestion from a real merchant API (with proper authorization).
-- Deeper evaluation (edge cases, quality metrics, latency, failure modes).
-
-**Maintainer:** [@alankusumalan](https://github.com/alankusumalan)
+Static API keys are **not user accounts**. The demo has no identity provider, signed user sessions, rate limiting, distributed telemetry, production secrets manager, real supplier integration, checkout, payments, genuine gear certification or load testing. An in-memory metrics endpoint cannot aggregate multiple API workers. Knowledge search is lexical, and optional LLM output must still be checked. Real product suitability and trip safety require human verification. Treat v1.0 as **portfolio-ready when independently tested**, not enterprise production-ready.
