@@ -20,6 +20,8 @@ services:
       - "127.0.0.1:8000:8000"
     environment:
       LETSGOOUT_API_KEY: ${LETSGOOUT_API_KEY:?Set LETSGOOUT_API_KEY in local .env}
+      LETSGOOUT_ADMIN_API_KEY: ${LETSGOOUT_ADMIN_API_KEY:?Set LETSGOOUT_ADMIN_API_KEY in local .env}
+      LETSGOOUT_OPERATOR_API_KEY: ${LETSGOOUT_OPERATOR_API_KEY:?Set LETSGOOUT_OPERATOR_API_KEY in local .env}
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-letsgoout}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-letsgoout}
     depends_on:
       db:
