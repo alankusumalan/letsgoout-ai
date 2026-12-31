@@ -1,64 +1,88 @@
-# LetsGoOut AI v0.4 — Demo REST API Reference
+# LetsGoOut AI 1.0 — REST API Reference
 
-The REST API is **English-first** and operates only on 18 fictitious products. Prices and stock quantities are **not** real retailer data.
+API docs: `http://127.0.0.1:8000/docs` when running locally. `X-API-Key` header is required for all paths except `/health`.
 
-## Authentication
+## Credentials and permissions
 
-- `/health` is public.
-- Every `/v1/*` endpoint requires header `X-API-Key: <LETSGOOUT_API_KEY>`.
-- Set `LETSGOOUT_API_KEY` to a long random secret before starting the backend.
-- There is **one shared demo API key** for all routes, including the demo admin stock endpoint. This is **not** production authorization.
-- Swagger UI: `http://127.0.0.1:8000/docs`. Use **Authorize** and paste the API key.
+| Capability | Customer key | Operator key | Admin key |
+|---|---:|---:|---:|
+| Catalog and knowledge | ✓ | ✓ | ✓ |
+| Recommendations and outfits | ✓ | ✓ | ✓ |
+| Propose a stock change | ✕ | ✓ | ✕ |
+| Approve / reject proposals | ✕ | ✕ | ✓ |
+| Direct stock adjustment (legacy demo endpoint) | ✕ | ✕ | ✓ |
+| Audit log / metrics | ✕ | ✕ | ✓ |
+
+All three keys must differ. The credentials are role-specific static demo keys, **not real user identities**. Keep operator/admin keys out of Streamlit Secrets and public web clients.
 
 ## Endpoints
 
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/health` | Health check; no database validation |
-| GET | `/v1/products` | List/search fictional products; optional `search`, `category`, `activity`, `limit`, `offset` |
-| GET | `/v1/products/{sku}` | Read product data and fictional stock |
-| POST | `/v1/recommend` | Choose budget-constrained products from in-stock demo catalog |
-| POST | `/v1/outfit` | Choose weather/fit-based demo outfit categories |
-| PUT | `/v1/admin/products/{sku}/stock` | Modify simulated stock quantity, without changing price |
+| Method | Route | Access | Purpose |
+|---|---|---|---|
+| GET | `/health` | public | Status and API version |
+| GET | `/v1/products` | any valid role | Filter/paginate fictional catalog |
+| GET | `/v1/products/{sku}` | any valid role | Product detail, demo stock, version |
+| POST | `/v1/recommend` | any valid role | Budget-checked deterministic recommendation |
+| POST | `/v1/outfit` | any valid role | Outfit recommendation |
+| POST | `/v1/knowledge/search` | any valid role | Lexical TF-IDF top sources |
+| POST | `/v1/knowledge/answer` | any valid role | Grounded answer with source IDs or abstention |
+| POST | `/v1/operator/stock-requests?sku=LGO-001` | operator | Propose a change without applying it |
+| GET | `/v1/admin/stock-requests` | admin | List approval requests |
+| POST | `/v1/admin/stock-requests/{id}/approve` | admin | Apply approved change and record audit |
+| POST | `/v1/admin/stock-requests/{id}/reject` | admin | Reject without stock mutation |
+| PUT | `/v1/admin/products/{sku}/stock` | admin | Legacy direct demo adjustment |
+| GET | `/v1/admin/audit` | admin | Stock change audit history |
+| GET | `/v1/admin/metrics` | admin | Process-local request metrics |
 
-Example recommendation request:
+## Request examples
+
+### Recommendation
 
 ```json
-{
-  "activity": "hiking",
-  "weather": "rain",
-  "budget": 1500000,
-  "owned": ["footwear"]
-}
+{"activity":"hiking","weather":"rain","budget":1500000,"owned":["footwear"]}
 ```
 
-Example shell command (replace the placeholder API key):
+### Knowledge answer
 
-```bash
-curl -X POST http://127.0.0.1:8000/v1/recommend \
-  -H 'X-API-Key: YOUR_LOCAL_DEMO_KEY' \
-  -H 'Content-Type: application/json' \
-  -d '{"activity":"hiking","weather":"rain","budget":1500000,"owned":["footwear"]}'
+```json
+{"query":"Is a windbreaker appropriate for rainy hiking?","limit":3}
 ```
 
-Example stock update:
+Response contains `answer`, `citations` such as `product:LGO-004`, `grounded` and `retrieval=tfidf_lexical`. No supported source means the service abstains. Optional Groq summarization is a separate frontend step and is not required for this API endpoint.
 
-```bash
-curl -X PUT http://127.0.0.1:8000/v1/admin/products/LGO-003/stock \
-  -H 'X-API-Key: YOUR_LOCAL_DEMO_KEY' \
-  -H 'Content-Type: application/json' \
-  -d '{"stock_quantity":0}'
+### Operator stock request
+
+`POST /v1/operator/stock-requests?sku=LGO-001`
+
+```json
+{"stock_quantity":5,"expected_version":1,"reason":"Recounted demo warehouse shelf"}
 ```
 
-A recommendation after this update excludes this SKU. Demo stock controls do **not** perform checkout, reservation or real inventory synchronization.
+A successful submission returns `201` and `status=pending`. **No stock is changed.**
 
-## Database
+### Admin approval or rejection
 
-- Default local: `sqlite:///./letsgoout_demo.db`. It is useful for learning and persists on the local filesystem.
-- PostgreSQL: set `DATABASE_URL=postgresql+psycopg://user:password@host:5432/database` and install `requirements-api.txt`.
-- The database is automatically initialized with 18 fictitious products the first time the app starts. Subsequent restarts do not overwrite stock modifications.
-- This is an initial learning design, not a migration-managed production schema. Use Alembic for real future schema evolution.
+`POST /v1/admin/stock-requests/1/approve`
 
-## Security & limitations
+```json
+{"note":"Count confirmed by demo inventory reviewer"}
+```
 
-This API has only a simple shared demo key. It does not implement customer authentication, roles, audit logs, request quotas, TLS termination, payments, or personal-data retention policies. Do not expose it as a production backend. For remote use, deploy behind HTTPS, restrict administration to privileged roles, and rotate credentials.
+The admin should first review the proposed SKU, count, version and reason using `GET /v1/admin/stock-requests`. Successful approval writes a stock audit entry. Duplicate or stale approvals return `409`.
+
+`POST /v1/admin/stock-requests/1/reject` uses the same `note` schema and does not change stock.
+
+## Expected statuses
+
+- `200`: successful read/update.
+- `201`: accepted stock proposal.
+- `401`: missing or invalid API key.
+- `403`: role not permitted.
+- `404`: missing SKU/request.
+- `409`: stale inventory version or already reviewed.
+- `422`: invalid request data.
+- `503`: API credentials not configured or overlapping.
+
+## Security and deployment note
+
+No production user accounts, multi-tenant authorization, global rate limiting, payment actions or real inventory API. See [SECURITY.md](SECURITY.md). Do not expose `http://127.0.0.1:8000` as an internet backend URL; use HTTPS and suitable deployment security for any public API demo.

@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/37057312/README.md)
 # LetsGoOut AI 1.0 — Outdoor Shopping Assistant
 
 **English-first AI engineering portfolio project** | Streamlit · Python · FastAPI · SQLAlchemy · PostgreSQL · Alembic · TF-IDF retrieval · Optional Groq · Pytest · GitHub Actions

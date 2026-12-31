@@ -1,43 +1,49 @@
-[PORTFOLIO_CASE_STUDY.md](https://github.com/user-attachments/files/36974794/PORTFOLIO_CASE_STUDY.md)
-# LetsGoOut AI v0.4 — Portfolio Case Study
+# Case Study — LetsGoOut AI 1.0
 
-## Business context
+**Project type:** AI-assisted retail recommendation and inventory API, using wholly fictional data.
 
-An outdoor gear retailer needs a way to help customers shortlist products by trip activity, weather, budget, and gear they already own. Generative AI alone may produce invented prices or non-existent SKUs; therefore, price calculation and recommendation constraints must remain deterministic and testable.
+## Business problem
 
-## Engineering solution
+Outdoor customers often describe their trip needs in conversational terms and may not know which gear categories to consider. Retail staff also need traceability when stock figures are revised.
 
-1. **Conversational UI:** English-first Streamlit with gear advice, outfit construction, product browsing, and a shopping-list export.
-2. **Business logic:** A deterministic Python recommender that selects compatible products and checks the budget ceiling.
-3. **Backend integration:** FastAPI endpoints for listing fictional products, recommending gear, building outfits and modifying simulated stock.
-4. **Persistence layer:** SQLAlchemy with SQLite for local development, PostgreSQL through a standard environment-based database URL.
-5. **LLM boundary:** Groq can optionally generate preparation tips but does not control catalog SKUs, unit prices or basket totals.
-6. **Testing & CI:** Tests for authentication, API response behavior, invalid input, stock-aware matching, SQLite persistence, PostgreSQL integration, and offline recommendation rule checks.
+## Approach
 
-## Key design decisions
+1. Collect the activity, weather scenario, budget and already-owned categories.
+2. Use deterministic Python constraints to select only suitable fictional catalog entries within the requested budget. The model is **not trained** and does not certify gear safety.
+3. Present the output through an English Streamlit frontend. Optional Groq provides commentary without authority to choose products or set prices.
+4. Provide FastAPI endpoints for external integrations, SQLAlchemy persistence, PostgreSQL support and migrations.
+5. Add operator stock-change requests, admin approvals, version checks, audit entries and role-separated demo keys.
+6. Add a grounded product-knowledge assistant using lexical TF-IDF vectors over fictional product records and curated documents; cite retrieved source IDs and abstain on unsupported queries.
+7. Add offline recommendation and retrieval evaluations, pytest tests, and GitHub Actions.
 
-| Problem | Decision | Trade-off |
-|---|---|---|
-| Hallucinated prices | Database/catalog controls prices; LLM only comments | Heuristic recommendations are less flexible than end-to-end generation |
-| No production database in starter | Use optional FastAPI + SQL backend | More deployment complexity |
-| Demo needs to remain available | Preserve local JSON fallback in Streamlit | Product data differs between local and backend modes if admin changes demo stock |
-| Out-of-stock suggestions | Exclude zero-stock SKUs in backend mode | No reservations, transaction isolation, or real stock integrations |
-| API access | Shared `X-API-Key` header | Does not separate admin and customer privileges |
-| International portfolio | English UI, docs, architecture notes and demo script | Fictional prices remain in IDR for a consistent sample catalog |
+## Why this design
 
-## Validation and honest metrics
+- **Grounding and price integrity:** avoid LLM-invented SKUs and costs.
+- **Explainability:** deterministic product-selection rules are inspectable and testable.
+- **Human control:** demo inventory changes can require independent approval.
+- **Portability:** Streamlit can run offline for a recruiter demo; API can run against local SQLite or Docker PostgreSQL.
+- **Honest evidence:** fail conditions and deployment limitations are documented.
 
-- Automated unit and API contract tests cover catalog initialization, API key validation, request validation, pricing, budget constraints, stock filtering and persistence behavior.
-- The CI pipeline is configured to test with a PostgreSQL service container.
-- Six deterministic offline scenarios check recommendation rules. These are **not** ML model accuracy or commercial performance measurements.
-- API latency, quality with real customer queries and workload scaling are **not yet benchmarked**.
+## Verifiable local evaluation for v1.0 package
 
-## Limitations
+- **120 Pytest tests passed; 1 PostgreSQL-specific test skipped locally** because a PostgreSQL service was unavailable.
+- **6/6 deterministic recommendation test scenarios passed** (budget, exclusions, weather, category behavior) on fictional data.
+- **7/7 fixed retrieval/abstention queries passed**, checking whether expected product/guide source IDs appeared in top-3 and whether unsupported terms abstained.
+- PostgreSQL integration is configured in GitHub Actions; **do not describe the hosted CI or live API as passing until it is verified after pushing**.
+- The evaluation dataset is very small and synthetic, not a measured real-customer performance rate.
 
-All products, images/icons, specifications and stock figures are fictional. No real merchant API is connected. There is no checkout, payment processing, audit logging, RBAC, GDPR/privacy compliance assessment, rate limiting, real stock synchronization, or customer account management. No recommendations constitute certified outdoor safety advice.
+## Tech stack
 
-## Next milestone
+Python · Streamlit · FastAPI · SQLAlchemy · Alembic · SQLite/PostgreSQL · TF-IDF lexical retrieval · Optional Groq LLM · Pytest · GitHub Actions · Docker Compose
 
-Add authenticated admin/editor roles, persistent inventory audit history, schema migrations, and opt-in business integrations. Make deployments reproducible and add realistic benchmarking.
+## Limitations and follow-up work
 
-**Repository:** https://github.com/alankusumalan/letsgoout-ai
+Static credentials are only a demo of RBAC-like access checks, not real user authentication. No checkout, payments, real SKU feed, semantic embedding service, distributed metrics or real supplier certification. Before a live retail rollout, add an identity provider, stronger deployment controls, real product documentation, and larger evaluation datasets.
+
+## Interview discussion points
+
+- Why deterministic recommendation rules are appropriate for validated prices and budgets.
+- How retrieval citations help constrain language-model answers.
+- How optimistic inventory versioning prevents stale updates.
+- Why Alembic migrations are essential when moving from v0.4 to v1.0.
+- Which additional controls would be necessary to launch for a real customer.
